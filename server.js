@@ -27,13 +27,13 @@ wss.on('connection', ws => {
     const s = ws.sala;
     if (!m || !s) return;
     if (m.t === 'pronto' && !ws.d) {
-      ws.d = { id: ws.id, nome: String(m.nome || 'Piloto').slice(0, 12), v: m.v === 'moto' ? 'moto' : 'carro', cor: Number.isInteger(m.cor) ? m.cor & 0xffffff : 0x888888, x: 0, z: 0, h: 0, prog: 0, fim: 0 };
+      ws.d = { id: ws.id, nome: String(m.nome || 'Piloto').slice(0, 12), v: ['moto', 'flecha'].includes(m.v) ? m.v : 'carro', cor: Number.isInteger(m.cor) ? m.cor & 0xffffff : 0x888888, x: 0, z: 0, h: 0, prog: 0, fim: 0 };
       if (s.j.length === 2 && s.j.every(q => q.d)) {
         s.largou = true;
         s.j.forEach((q, i) => enviar(q, { t: 'largar', vaga: i }));
       }
     } else if (m.t === 's' && s.largou) {
-      Object.assign(ws.d, { x: num(m.x), z: num(m.z), h: num(m.h), prog: num(m.prog), fim: num(m.fim) });
+      Object.assign(ws.d, { x: num(m.x), z: num(m.z), h: num(m.h), prog: num(m.prog), fim: num(m.fim), tb: m.tb === true });
     } else if (m.t === 'chegou' && s.largou && !s.acabou) {
       s.acabou = true;
       s.j.forEach(q => enviar(q, { t: 'fim', vencedor: ws.id, nome: ws.d.nome, fim: num(m.fim) }));
